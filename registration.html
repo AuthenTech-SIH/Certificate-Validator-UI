@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuthenTech - Institute Registration</title>
+    <link rel="stylesheet" href="./Styles/Components/registration.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="container">
+            <div class="logo-container">
+                <img src="AuthenTech_logo-removebg-preview.png" alt="AuthenTech Logo" class="logo-img">
+                <a href="index.html" class="logo">Authen<span>Tech</span></a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html#institutes">For Institutes</a></li>
+                <li><a href="index.html#students">Validate Certificate</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="form-page-main">
+        <div class="container">
+            <div class="form-container">
+                <h1 class="form-title">Complete Your Institute's Registration</h1>
+                <p class="form-subtitle">Please provide detailed information about your institution. All fields are required.</p>
+                <form id="institute-registration-form">
+                    <!-- Section 1 -->
+                    <fieldset>
+                        <legend>Basic Details</legend>
+                        <div class="form-grid">
+                            <input type="text" placeholder="Full Institute Name" required>
+                            <select required>
+                                <option value="">Select Institute Type</option>
+                                <option value="university">University</option>
+                                <option value="college">College</option>
+                                <option value="school">School</option>
+                                <option value="vocational">Vocational Institute</option>
+                            </select>
+                            <input type="number" placeholder="Year of Establishment" min="1800" max="2025" required>
+                            <input type="url" placeholder="Official Website (https://...)" required>
+                        </div>
+                    </fieldset>
+
+                    <!-- Section 2 -->
+                    <fieldset>
+                        <legend>Location & Contact Information</legend>
+                        <textarea placeholder="Full Mailing Address" rows="3" required></textarea>
+                        <div class="form-grid">
+                            <input type="text" placeholder="City" required>
+                            <input type="text" placeholder="State / Province" required>
+                            <input type="text" placeholder="Postal / ZIP Code" required>
+                            <input type="tel" placeholder="Main Office Phone Number" required>
+                            <input type="email" placeholder="General Inquiry Email Address" required>
+                        </div>
+                    </fieldset>
+
+                    <!-- Section 3 -->
+                    <!-- Section 3 -->
+                        <fieldset>
+                            <legend>SPOC (Single Point of Contact) Details</legend>
+                            <div class="form-grid">
+                                <input type="text" placeholder="SPOC Full Name" required>
+                                <input type="text" placeholder="SPOC Designation" required>
+                                
+                                <!-- UPDATED FIELDS with IDs and 'readonly' attribute -->
+                                <input type="email" id="spoc-email-display" placeholder="SPOC Email Address" readonly>
+                                <input type="tel" id="spoc-phone-display" placeholder="SPOC Mobile Number" readonly>
+                            </div>
+                        </fieldset>
+                    
+                    <!-- Section 4 -->
+                    <fieldset>
+                        <legend>Academic Profile</legend>
+                        <textarea placeholder="List of Major Courses/Programs Offered (comma-separated)" rows="4" required></textarea>
+                        <div class="form-grid">
+                             <input type="number" placeholder="Total Student Capacity" required>
+                             <input type="number" placeholder="Total Faculty Members" required>
+                        </div>
+                    </fieldset>
+
+                    <!-- Section 5 -->
+                    <fieldset>
+                        <legend>Affiliation Details</legend>
+                        <select id="affiliation" required>
+                            <option value="">Select Primary Affiliation Body</option>
+                            <option value="AICTE">AICTE</option>
+                            <option value="MAKAUT">MAKAUT</option>
+                            <option value="UGC">UGC</option>
+                            <option value="NAAC">NAAC</option>
+                             <option value="CBSE">CBSE</option>
+                            <option value="ICSE">ICSE</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div class="file-upload-wrapper">
+                            <label for="affiliation-proof">Upload Proof of Affiliation (PDF, JPG)</label>
+                            <input type="file" id="affiliation-proof" accept=".pdf,.jpg,.jpeg,.png" required>
+                            <span id="affiliation-filename" class="file-info"></span>
+                        </div>
+                    </fieldset>
+                    
+                    <button type="submit" class="btn-primary full-width-btn">Submit Application for Review</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal" style="display: none;">
+        <div class="modal-content success-modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Registration Submitted Successfully!</h2>
+            <p>Thank you for registering your institute with AuthenTech. Your application is under review. We will notify you via email once the verification process is complete.</p>
+            <button id="success-close-btn" class="btn-primary">Close</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 AuthenTech. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="./Scripts/Modules/registration.js"></script>
+</body>
+</html>
+

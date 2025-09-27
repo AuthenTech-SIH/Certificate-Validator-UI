@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuthenTech - Institute & Certificate Validation</title>
+    <link rel="stylesheet" href="./Styles/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <nav class="container">
+            <div class="logo-container">
+                <img src="./Assets/AuthenTech upscaled.png" alt="AuthenTech Logo" class="logo-img">
+                <a href="#" class="logo">Authen<span>Tech</span></a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#institutes">For Institutes</a></li>
+                <li><a href="#students">Validate Certificate</a></li>
+                <li><button id="login-btn-nav" class="btn-secondary">SPOC Login</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container hero-content">
+                <h1>Ensuring Academic Integrity,</h1>
+                <h1 class="highlight">Verified and Secure.</h1>
+                <p>The official portal for university registration and student certificate validation. Fostering trust in education through technology.</p>
+            </div>
+        </section>
+
+        <!-- Institutes Section -->
+        <section id="institutes" class="features">
+            <div class="container">
+                <h2>For Institutes</h2>
+                <div class="features-grid">
+                    <div class="card">
+                        <h3>Apply for Registration</h3>
+                        <p>Register your institution on our secure platform. A dedicated SPOC can initiate the process.</p>
+                        <button id="apply-btn" class="btn-primary">Start Application</button>
+                    </div>
+                    <div class="card">
+                        <h3>Check Registration Status</h3>
+                        <p>Already applied? Log in with your Institution ID to track the status of your application.</p>
+                        <button id="check-status-btn" class="btn-primary">Check Status</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Students Section -->
+        <section id="students" class="features-alt">
+            <div class="container">
+                <h2>Student Certificate Validation</h2>
+                <p class="section-subtitle">Instantly validate your academic certificates. Upload your document and credentials for immediate verification.</p>
+                <form id="student-validation-form" class="validation-form">
+                    <div class="form-grid">
+                        <input type="text" placeholder="Student's Full Name" required>
+                        <input type="text" placeholder="Full Institute Name" required>
+                        <input type="text" placeholder="Institute ID (e.g., INST12345)" required>
+                        <input type="text" placeholder="Course Name (e.g., B.Tech in CSE)" required>
+                        <input type="number" placeholder="Year of Issuance (e.g., 2024)" min="1900" max="2100" required>
+                        <div class="file-upload-wrapper single-col">
+                            <label for="certificate-upload">Upload Certificate (PDF, JPG)</label>
+                            <input type="file" id="certificate-upload" accept=".pdf,.jpg,.jpeg,.png" required>
+                            <span id="certificate-filename" class="file-info"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Validate My Certificate</button>
+                </form>
+                 <div id="student-result-container" class="result-container" style="display: none;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 AuthenTech. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="spoc-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <!-- Step 1: Phone & Email -->
+            <div id="step1-register">
+                <h2>SPOC Registration</h2>
+                <p>Enter your phone and email to receive a verification OTP.</p>
+                <form id="spoc-register-form">
+                    <input type="email" id="spoc-email" placeholder="Email Address" required>
+                    <input type="tel" id="spoc-phone" placeholder="Phone Number" required>
+                    <button type="submit" class="btn-primary">Send OTP</button>
+                </form>
+            </div>
+            <!-- Step 2: OTP -->
+            <div id="step2-otp" style="display: none;">
+                <h2>Verify OTP</h2>
+                <p>An OTP has been sent to your email and phone.</p>
+                <form id="otp-verify-form">
+                    <!-- New 6-box OTP input container -->
+                    <div class="otp-container">
+                        <input type="text" class="otp-box" maxlength="1" pattern="\d*">
+                        <input type="text" class="otp-box" maxlength="1" pattern="\d*">
+                        <input type="text" class="otp-box" maxlength="1" pattern="\d*">
+                        <input type="text" class="otp-box" maxlength="1" pattern="\d*">
+                        <input type="text" class="otp-box" maxlength="1" pattern="\d*">
+                        <input type="text" class="otp-box" maxlength="1" pattern="\d*">
+                    </div>
+                    <button type="submit" class="btn-primary">Verify OTP</button>
+                </form>
+            </div>
+
+            <!-- Step 3: Set Password -->
+            <div id="step3-password" style="display: none;">
+                <h2>Create Password</h2>
+                <p>Your unique Institution ID is: <strong id="institution-id-display"></strong></p>
+                <p>Please create a secure password to log in.</p>
+                <form id="password-create-form">
+                    <input type="password" id="spoc-password" placeholder="Create Password" required>
+                    <input type="password" id="spoc-confirm-password" placeholder="Confirm Password" required>
+                    <button type="submit" class="btn-primary">Complete Registration</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div id="login-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>SPOC Login</h2>
+            <form id="login-form">
+                <input type="text" id="login-inst-id" placeholder="Institution ID" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="status-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Application Status</h2>
+            <div id="status-display" class="result-container">
+                <!-- Content will be injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="./Scripts/script.js"></script>
+</body>
+</html>
+
