@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Modal Handling ---
     const modals = document.querySelectorAll('.modal');
     const spocModal = document.getElementById('spoc-modal');
-    const loginModal = document.getElementById('login-modal');
+    const loginModalCheckStatus = document.getElementById('login-modal-status-check');
     const statusModal = document.getElementById('status-modal');
 
     function openModal(modal) {
@@ -29,10 +29,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-
+                    
     // --- Button Event Listeners ---
     document.getElementById('apply-btn').addEventListener('click', () => openModal(spocModal));
-    document.getElementById('check-status-btn').addEventListener('click', () => openModal(loginModal));
+    document.getElementById('check-status-btn').addEventListener('click', () => openModal(loginModalCheckStatus));
     
     const spocLoginNavBtn = document.getElementById('login-btn-nav');
     if (spocLoginNavBtn) {
@@ -46,8 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h2>SPOC Login</h2>
                     <p>Enter your credentials to proceed to the application form.</p>
                     <form id="spoc-redirect-login-form">
-                        <input type="text" placeholder="Institute ID" required>
-                        <input type="password" placeholder="Password" required>
+                        <input type="text" id="inst-id-login-form" placeholder="Institute ID" required>
+                        <input type="password" id="password-login-form" placeholder="Password" required>
                         <button type="submit" class="btn-primary">Login & Continue</button>
                     </form>
                 </div>
@@ -56,11 +56,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             spocLoginModal.querySelector('.close-btn').addEventListener('click', () => {
                 spocLoginModal.remove();
-            });
-
-            document.getElementById('spoc-redirect-login-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                window.location.href = 'registration.html';
             });
         });
     }
@@ -72,15 +67,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const step1 = document.getElementById('step1-register');
     const step2 = document.getElementById('step2-otp');
     const step3 = document.getElementById('step3-password');
-    const institutionIdDisplay = document.getElementById('institution-id-display');
 
     if (spocRegisterForm) {
-        spocRegisterForm.addEventListener('submit', (e) => {
+        spocRegisterForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const spocEmail = document.getElementById('spoc-email').value;
-            const spocPhone = document.getElementById('spoc-phone').value;
-            sessionStorage.setItem('spocEmail', spocEmail);
-            sessionStorage.setItem('spocPhone', spocPhone);
+            const email = document.getElementById('spoc-email').value;
+            const contact = document.getElementById('spoc-phone').value;
+            
+            // Backend Connection
+            const data = { email, contact };
+
+            try 
+            {
+                const response = await fetch("http://localhost:5000/api/university/SPOC-register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+                });
+
+                result = await response.json();
+                console.log("Response:", result);
+
+                document.querySelector("#step2-otp p").textContent = result.message || "An OTP has been sent to your email and phone.";
+            } 
+            catch (error) 
+            {
+                console.error("Error:", error.message);
+                alert("Something went wrong. Please try again.");
+                process.exit(1);
+            }
+
             step1.style.display = 'none';
             step2.style.display = 'block';
             document.querySelector('.otp-box').focus();
@@ -106,20 +122,67 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (otpVerifyForm) {
-        otpVerifyForm.addEventListener('submit', (e) => {
+        otpVerifyForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             let otp = '';
             otpBoxes.forEach(box => { otp += box.value; });
-            const institutionId = 'INST' + Math.floor(Math.random() * 90000 + 10000);
-            institutionIdDisplay.textContent = institutionId;
+            
+            // Backend Connection       
+            const data = { otp };
+
+            try
+            {
+                const response = await fetch("http://localhost:5000/api/university/SPOC-verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+                });
+
+                result = await response.json();
+                console.log("Response:", result);
+
+                const institutionIdDisplay = document.getElementById("institution-id-display");
+                institutionIdDisplay.textContent = result.data.universityID;
+            }
+            catch (error)
+            {
+                console.error("Error:", error.message);
+                alert("Something went wrong. Please try again.");
+                process.exit(1);
+            }
+
             step2.style.display = 'none';
             step3.style.display = 'block';
         });
     }
     
     if (passwordCreateForm) {
-        passwordCreateForm.addEventListener('submit', (e) => {
+        passwordCreateForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const password = document.getElementById('spoc-password').value;
+            const confirmPassword = document.getElementById('spoc-confirm-password').value;
+
+            // Backend Connection
+            const data = { password, confirmPassword };
+
+            try 
+            {
+                const response = await fetch("http://localhost:5000/api/university/create-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+
+                result = await response.json();
+                console.log("Response:", result);
+            } 
+            catch (error) 
+            {
+                console.error("Error:", error.message);
+                alert("Something went wrong. Please try again.");
+                process.exit(1);
+            }
+
             closeModal(spocModal);
             showAccountCreatedModal();
             setTimeout(() => {
@@ -154,27 +217,88 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Status Check ---
-    const loginForm = document.getElementById('login-form');
+    const loginFormCheckStatus = document.getElementById('login-form-status-check');
     const statusDisplay = document.getElementById('status-display');
-    if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
+    if (loginFormCheckStatus) {           
+        loginFormCheckStatus.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const loginId = document.getElementById('login-inst-id').value;
-            const statuses = ['Under Review', 'Approved', 'Queued for Verification', 'Rejected'];
-            const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
-            const submissionDate = new Date();
-            submissionDate.setDate(submissionDate.getDate() - Math.floor(Math.random() * 30));
-            statusDisplay.innerHTML = `
+            const universityID = document.getElementById('login-inst-id-status-check').value;
+            const password = document.getElementById('login-password-status-check').value;
+
+            // Backend Connection
+            const data = { universityID, password };
+
+            try
+            {
+                const response = await fetch("http://localhost:5000/api/university/check-status", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                console.log("Response:", result);
+
+                statusDisplay.innerHTML = `
                 <table class="status-table">
                     <thead><tr><th>Sr No</th><th>Application ID</th><th>Date Submitted</th><th>Status</th></tr></thead>
-                    <tbody><tr><td>1</td><td>${loginId}</td><td>${submissionDate.toLocaleDateString('en-GB')}</td><td>${randomStatus}</td></tr></tbody>
+                    <tbody><tr><td>1</td><td>${result.loginID}</td><td>${result.submissionDate}</td><td>${result.status}</td></tr></tbody>
                 </table>`;
-            closeModal(loginModal);
+            }
+            catch (error)
+            {
+                console.error("Error:", error.message);
+                alert("Something went wrong. Please try again.");
+                process.exit(1);
+            }
+            
+            closeModal(loginModalCheckStatus);
             openModal(statusModal);
-            loginForm.reset();
+            loginFormCheckStatus.reset();
         });
     }
-    
+
+    // --- SPOC Login ---
+    const loginFormSPOC = document.getElementById('spoc-redirect-login-form');
+    if(loginFormSPOC) {
+        loginFormSPOC.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const universityID = document.getElementById('inst-id-login-form').value;
+            const password = document.getElementById('password-login-form').value;
+
+            // Backend Connection
+            const data = { universityID, password };
+
+            try 
+            {
+                const response = await fetch("http://localhost:5000/api/university/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                console.log("Response:", result);
+
+                if (result.status) 
+                {
+                    e.preventDefault();
+                    window.location.href = 'registration.html';
+                } 
+                else 
+                {
+                    alert(result.message || "Invalid credentials. Please try again.");
+                }
+            } 
+            catch (error) 
+            {
+                console.error("Error:", error.message);
+                alert("Something went wrong. Please try again.");
+                process.exit(1);
+            }
+        });
+    }
+
     // --- Student Certificate Validation Workflow ---
     const studentForm = document.getElementById('student-validation-form');
     
