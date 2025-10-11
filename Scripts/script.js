@@ -82,11 +82,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const response = await fetch("http://localhost:5000/api/university/SPOC-register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data)
-                });
+                body: JSON.stringify(data),
+                credentials: "include"
+                }); 
 
                 result = await response.json();
                 console.log("Response:", result);
+
+                if(result.status === false)
+                {
+                    alert(result.message || "Registration failed. Please try again.");
+                    return;
+                }
 
                 document.querySelector("#step2-otp p").textContent = result.message || "An OTP has been sent to your email and phone.";
             } 
@@ -94,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
             {
                 console.error("Error:", error.message);
                 alert("Something went wrong. Please try again.");
-                process.exit(1);
+                return;
             }
 
             step1.style.display = 'none';
@@ -135,11 +142,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const response = await fetch("http://localhost:5000/api/university/SPOC-verify", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data)
+                body: JSON.stringify(data),
+                credentials: "include"
                 });
 
                 result = await response.json();
                 console.log("Response:", result);
+
+                if(result.status === false)
+                {
+                    alert(result.message || "OTP verification failed. Please try again.");
+                    return;
+                }
 
                 const institutionIdDisplay = document.getElementById("institution-id-display");
                 institutionIdDisplay.textContent = result.data.universityID;
@@ -148,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
             {
                 console.error("Error:", error.message);
                 alert("Something went wrong. Please try again.");
-                process.exit(1);
+                return;
             }
 
             step2.style.display = 'none';
@@ -170,17 +184,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 const response = await fetch("http://localhost:5000/api/university/create-password", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(data)
+                    body: JSON.stringify(data),
+                    credentials: "include"
                 });
 
                 result = await response.json();
                 console.log("Response:", result);
+
+                if(result.status === false)
+                {
+                    alert(result.message || "Password creation failed. Please try again.");
+                    return;
+                }
             } 
             catch (error) 
             {
                 console.error("Error:", error.message);
                 alert("Something went wrong. Please try again.");
-                process.exit(1);
+                return;
             }
 
             closeModal(spocModal);
@@ -233,11 +254,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const response = await fetch("http://localhost:5000/api/university/check-status", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(data)
+                    body: JSON.stringify(data),
+                    credentials: "include"
                 });
 
                 const result = await response.json();
                 console.log("Response:", result);
+
+                if(result.status === false)
+                {
+                    alert(result.message || "Login failed. Please try again.");
+                    return;
+                }
 
                 statusDisplay.innerHTML = `
                 <table class="status-table">
@@ -249,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
             {
                 console.error("Error:", error.message);
                 alert("Something went wrong. Please try again.");
-                process.exit(1);
+                return;
             }
             
             closeModal(loginModalCheckStatus);
@@ -274,27 +302,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 const response = await fetch("http://localhost:5000/api/university/login", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(data)
+                    body: JSON.stringify(data),
+                    credentials: "include"
                 });
 
                 const result = await response.json();
                 console.log("Response:", result);
 
-                if (result.status) 
+                if (result.status === false) 
                 {
-                    e.preventDefault();
-                    window.location.href = 'registration.html';
-                } 
-                else 
-                {
-                    alert(result.message || "Invalid credentials. Please try again.");
+                    alert(result.message || "Login failed. Please try again.");
+                    return;
                 }
+
+                e.preventDefault();
+                window.location.href = 'registration.html';
             } 
             catch (error) 
             {
                 console.error("Error:", error.message);
                 alert("Something went wrong. Please try again.");
-                process.exit(1);
+                return;
             }
         });
     }
