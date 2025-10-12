@@ -54,6 +54,47 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
             document.body.appendChild(spocLoginModal);
 
+            // --- SPOC Login ---
+            const loginFormSPOC = document.getElementById('spoc-redirect-login-form');
+            if(loginFormSPOC) {
+                loginFormSPOC.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const universityID = document.getElementById('inst-id-login-form').value;
+                    const password = document.getElementById('password-login-form').value;
+
+                    // Backend Connection
+                    const data = { universityID, password };
+
+                    try 
+                    {
+                        const response = await fetch("http://localhost:5000/api/university/login", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(data),
+                            credentials: "include"
+                        });
+
+                        const result = await response.json();
+                        console.log("Response:", result);
+
+                        if (result.success === false) 
+                        {
+                            alert(result.message || "Login failed. Please try again.");
+                            return;
+                        }
+
+                        e.preventDefault();
+                        window.location.href = 'registration.html';
+                    } 
+                    catch (error) 
+                    {
+                        console.error("Error:", error.message);
+                        alert("Something went wrong. Please try again.");
+                        return;
+                    }
+                });
+            }
+
             spocLoginModal.querySelector('.close-btn').addEventListener('click', () => {
                 spocLoginModal.remove();
             });
@@ -89,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 result = await response.json();
                 console.log("Response:", result);
 
-                if(result.status === false)
+                if(result.success === false)
                 {
                     alert(result.message || "Registration failed. Please try again.");
                     return;
@@ -149,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 result = await response.json();
                 console.log("Response:", result);
 
-                if(result.status === false)
+                if(result.success === false)
                 {
                     alert(result.message || "OTP verification failed. Please try again.");
                     return;
@@ -191,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 result = await response.json();
                 console.log("Response:", result);
 
-                if(result.status === false)
+                if(result.success === false)
                 {
                     alert(result.message || "Password creation failed. Please try again.");
                     return;
@@ -261,16 +302,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 const result = await response.json();
                 console.log("Response:", result);
 
-                if(result.status === false)
+                if(result.success === false)
                 {
                     alert(result.message || "Login failed. Please try again.");
-                    return;
                 }
 
                 statusDisplay.innerHTML = `
                 <table class="status-table">
                     <thead><tr><th>Sr No</th><th>Application ID</th><th>Date Submitted</th><th>Status</th></tr></thead>
-                    <tbody><tr><td>1</td><td>${result.loginID}</td><td>${result.submissionDate}</td><td>${result.status}</td></tr></tbody>
+                    <tbody><tr><td>1</td><td>${result.data.institute_id}</td><td>${result.data.createdAt}</td><td>${result.data.status}</td></tr></tbody>
                 </table>`;
             }
             catch (error)
@@ -286,46 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- SPOC Login ---
-    const loginFormSPOC = document.getElementById('spoc-redirect-login-form');
-    if(loginFormSPOC) {
-        loginFormSPOC.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const universityID = document.getElementById('inst-id-login-form').value;
-            const password = document.getElementById('password-login-form').value;
-
-            // Backend Connection
-            const data = { universityID, password };
-
-            try 
-            {
-                const response = await fetch("http://localhost:5000/api/university/login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(data),
-                    credentials: "include"
-                });
-
-                const result = await response.json();
-                console.log("Response:", result);
-
-                if (result.status === false) 
-                {
-                    alert(result.message || "Login failed. Please try again.");
-                    return;
-                }
-
-                e.preventDefault();
-                window.location.href = 'registration.html';
-            } 
-            catch (error) 
-            {
-                console.error("Error:", error.message);
-                alert("Something went wrong. Please try again.");
-                return;
-            }
-        });
-    }
+    
 
     // --- Student Certificate Validation Workflow ---
     const studentForm = document.getElementById('student-validation-form');
